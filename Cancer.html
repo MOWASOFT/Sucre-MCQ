@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cancer Risk Factors — 50-question Quiz</title>
+  <style>
+    :root{--accent:#0d63a5;--bg:#f7f9fb;--card:#fff}
+    body{font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);margin:0;padding:24px;display:flex;align-items:center;justify-content:center;min-height:100vh}
+    .quiz{width:900px;max-width:96%;background:var(--card);border-radius:12px;box-shadow:0 8px 30px rgba(10,20,30,0.08);overflow:hidden}
+    header{padding:20px 24px;border-bottom:1px solid #eef3f7}
+    header h1{margin:0;font-size:20px}
+    .meta{color:#6b7280;font-size:13px;margin-top:6px}
+    .container{padding:28px}
+    .question-card{min-height:220px}
+    .q-title{font-weight:600;margin-bottom:12px}
+    .options{display:grid;grid-template-columns:1fr;gap:10px}
+    .option{background:#fbfdff;border:1px solid #e6eef6;padding:12px;border-radius:8px;cursor:pointer}
+    .option.selected{border-color:var(--accent);box-shadow:0 4px 14px rgba(13,99,165,0.08)}
+    .controls{display:flex;justify-content:space-between;align-items:center;margin-top:20px}
+    .btn{padding:10px 14px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+    .btn.secondary{background:#eef3f7;color:#0d163d}
+    .progress{height:8px;background:#e9f2fb;border-radius:99px;overflow:hidden}
+    .progress-bar{height:100%;background:var(--accent);width:0}
+    .results{padding:24px}
+    .review{margin-top:18px}
+    .review-item{border-top:1px solid #eef3f7;padding:12px 0}
+    .correct{color:green;font-weight:700}
+    .wrong{color:#d9534f;font-weight:700}
+    footer{padding:14px 24px;border-top:1px solid #eef3f7;background:#fff}
+    @media(max-width:640px){.controls{flex-direction:column;gap:10px}.btn{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="quiz" id="quizApp">
+    <header>
+      <h1>Cancer Risk Factors — 50-question Quiz</h1>
+      <div class="meta">One question per page • No sign-in • Instant scoring & review</div>
+    </header>
+
+    <div class="container">
+      <div class="progress" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+      <div class="question-card" id="questionCard">
+        <!-- Question content injected here -->
+      </div>
+
+      <div class="controls">
+        <div>
+          <button class="btn secondary" id="prevBtn" disabled>Previous</button>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <div id="qCounter">Question 1 of 50</div>
+          <button class="btn" id="nextBtn">Next</button>
+        </div>
+      </div>
+
+    </div>
+
+    <footer>
+      <small style="color:#6b7280">Save this file as <code>quiz.html</code> and open it in any modern browser. Want timer, randomization, or exports? Ask me to add it.</small>
+    </footer>
+  </div>
+
+<script>
+const questions = [
+  {q: "According to the slides, what is the most important risk factor for cancer?", opts: ["Smoking","Age","Alcohol","Diet"], a: 1},
+  {q: "What percentage of cancers does the WHO suggest are preventable?", opts: ["10-20%","30-50%","50-70%","75-90%"], a: 1},
+  {q: "According to the National Cancer Institute (NCI) data, what is the median age of cancer occurrence in the U.S.?", opts: ["45 years","55 years","66 years","72 years"], a: 2},
+  {q: "Which of the following risk factors cannot be avoided?", opts: ["Diet","Alcohol","Heredity","Tobacco"], a: 2},
+  {q: "What is one of the strategies for reducing the cancer burden mentioned in the slides?", opts: ["Increased use of medication","Early cancer detection","Regular exercise","Avoiding all processed food"], a: 1},
+  {q: "What is the main idea behind the prevention of cancer as stated in the slides?", opts: ["A cure for cancer is the only way to reduce its burden.","By avoiding the risk factors, a significant percentage of cancers can be prevented.","Early cancer detection is not an effective method.","All cancers are preventable."], a: 1},
+  {q: "Chronic alcohol abuse increases the risk of which type of cancer?", opts: ["Bone cancer","Brain tumors","Liver cancer","Kidney cancer"], a: 2},
+  {q: "What is the mechanism by which acetaldehyde, a metabolite of alcohol, contributes to cancer?", opts: ["It promotes cell growth.","It strengthens the immune system.","It damages DNA and blocks DNA repair.","It decreases oxidative stress."], a: 2},
+  {q: "Which of the following cancers is associated with smokeless tobacco?", opts: ["Lung cancer","Oesophageal cancer","Bladder cancer","Stomach cancer"], a: 1},
+  {q: "What is one of the effects of alcohol's immunosuppressive properties?", opts: ["It increases DNA damage.","It blocks DNA methylation.","It favors tumor progression and metastasis.","It increases reactive oxygen species."], a: 2},
+  {q: "According to the slides, what are the daily alcohol consumption recommendations not to be surpassed?", opts: ["1 drink for men and 2 for women","2 drinks for men and 1 for women","1 drink for both men and women","2 drinks for both men and women"], a: 1},
+  {q: "Besides cancer, what is another significant health risk associated with alcohol abuse mentioned in the slides?", opts: ["Hypertension","Liver disease","Diabetes","Heart attack"], a: 1},
+  {q: "What is the three-step process of chemical carcinogenesis mentioned in the slides?", opts: ["Infection, inflammation, and metastasis","Initiation, promotion, and progression","Damage, repair, and proliferation","Mutation, growth, and invasion"], a: 1},
+  {q: "Which of these is a carcinogenic substance listed in the slides?", opts: ["Vitamin C","Asbestos","Carbon dioxide","Ethanol"], a: 1},
+  {q: "According to the slides, what is the primary source of secondhand tobacco smoke?", opts: ["Carcinogens in the air","Environmental tobacco smoke","Industrial effluents","Wood dust"], a: 1},
+  {q: "What is the nature of the \"initiation\" stage in chemical carcinogenesis?", opts: ["It is slow and reversible.","It is quick and irreversible.","It involves cell death.","It is an inflammatory process."], a: 1},
+  {q: "What is a key characteristic of a \"promoter\" in chemical carcinogenesis?", opts: ["It is a genotoxic agent.","It is a substance that induces DNA damage.","It is a substance that induces cell division.","It is a substance that causes cell death."], a: 2},
+  {q: "Which of the following is a substance that causes cancer?", opts: ["Water","Formaldehyde","Sodium chloride","Sugar"], a: 1},
+  {q: "Chronic inflammation is involved in which stages of tumorigenesis?", opts: ["Only initiation","Only metastasis","Only tumor growth","All stages, including carcinogenesis, tumor growth, and metastasis"], a: 3},
+  {q: "What is a key mediator of the inflammatory environment that promotes tumor growth?", opts: ["DNA","Insulin","IL-6","Vitamin D"], a: 2},
+  {q: "What can prolonged cellular proliferation, as caused by anabolic steroids, lead to?", opts: ["Weight loss","Cancer","Muscle atrophy","Reduced immune response"], a: 1},
+  {q: "Diethyl stilbestrol, once given to prevent premature abortion, put daughters at risk of developing which type of cancer?", opts: ["Breast cancer","Ovarian cancer","Vaginal adenocarcinoma","Uterine cancer"], a: 2},
+  {q: "Which of the following is an example of a condition that can lead to chronic inflammation and cancer?", opts: ["A common cold","Inflammatory bowel disease","A sprained ankle","A minor cut"], a: 1},
+  {q: "How does chronic inflammation contribute to cancer?", opts: ["It reduces the production of reactive oxygen species.","It damages DNA, promotes cell proliferation, and reduces apoptosis.","It strengthens the immune system, preventing tumor growth.","It increases the effectiveness of DNA repair mechanisms."], a: 1},
+  {q: "A high-fat diet, refined carbohydrates, and processed meats predispose individuals to which type of cancer?", opts: ["Liver cancer","Kidney cancer","Brain cancer","Bone cancer"], a: 1},
+  {q: "What is the approximate percentage reduction in cancer risk suggested by a proper diet and healthy lifestyle?", opts: ["10%","30%","50%","70%"], a: 3},
+  {q: "Which cancers are related to diet in females?", opts: ["Lung and thyroid cancer","Breast and endometrial cancer","Ovarian and cervical cancer","Kidney and liver cancer"], a: 1},
+  {q: "What are high-fat diets, refined carbohydrates, and processed meats linked to?", opts: ["A reduced risk of cancer","An increased risk of cancer","No effect on cancer risk","Only an increased risk of heart disease"], a: 1},
+  {q: "What type of cancer are post-menopausal obese women at risk for?", opts: ["Lung cancer","Breast cancer","Cervical cancer","Skin cancer"], a: 1},
+  {q: "The slides suggest that the consumption of fresh fruits and vegetables is thought to have what effect on cancer risk?", opts: ["They increase the risk of cancer.","They have no effect on cancer risk.","They are thought to be protective against cancer.","They only affect heart disease risk."], a: 2},
+  {q: "Epstein-Barr virus (EBV) is associated with which cancer?", opts: ["Stomach cancer","Non-Hodgkin lymphoma","Bone cancer","Leukemia"], a: 1},
+  {q: "Hepatitis B and Hepatitis C viral infections both cause which type of cancer?", opts: ["Liver cancer","Lung cancer","Stomach cancer","Brain cancer"], a: 0},
+  {q: "Which virus is associated with Kaposi sarcoma?", opts: ["Human Papillomavirus (HPV)","Hepatitis B Virus (HBV)","Human Herpes Virus 8 (HHV-8)","Epstein-Barr Virus (EBV)"], a: 2},
+  {q: "Immunosuppressive drugs following organ transplants predispose patients to which cancer?", opts: ["Liver cancer (HBV, HCV)","Pancreatic cancer","Colon cancer","Breast cancer"], a: 0},
+  {q: "Human Papillomavirus (HPV) can cause which type of cancer?", opts: ["Brain tumors","Cervical cancer","Bladder cancer","Thyroid cancer"], a: 1},
+  {q: "The bacterium H. Pylori is associated with what?", opts: ["Gastric lymphoma","Liver cancer","Lung cancer","Colon cancer"], a: 0},
+  {q: "Which parasitic flatworm is transmitted by freshwater snails and can lead to cancer?", opts: ["Schistosoma haematobium","Taenia saginata","Ascaris lumbricoides","Fasciola hepatica"], a: 0},
+  {q: "HIV/AIDS patients are at risk for which cancer?", opts: ["Pancreatic cancer","Breast cancer","Kaposi Sarcoma","Ovarian cancer"], a: 2},
+  {q: "What is the main component of sunlight that is a risk factor for cancer?", opts: ["Infrared light","Ultraviolet radiation","Visible light","X-rays"], a: 1},
+  {q: "Sunlight exposure between what hours is considered the most dangerous?", opts: ["8 AM to 10 AM","10 AM to 4 PM","4 PM to 6 PM","6 PM to 8 PM"], a: 1},
+  {q: "Which type of radiation is a risk factor for cancer?", opts: ["Alpha particles","Beta particles","Non-ionizing radiation","Ionizing radiation"], a: 3},
+  {q: "According to the slides, what is one of the types of cancer caused by radiation exposure?", opts: ["Prostate cancer","Leukemia","Breast cancer","Liver cancer"], a: 1},
+  {q: "What is a recommended way to protect yourself from the sun's radiation?", opts: ["Eating a healthy diet","Using sunscreen with an SPF of at least 15","Avoiding all sunlight","Using a tanning bed"], a: 1},
+  {q: "What is a long-term effect of sunburn?", opts: ["Increased risk of skin cancer","Decreased risk of skin cancer","Better immune response","Faster aging"], a: 0},
+  {q: "What percentage of cancers are due to inherited gene mutations?", opts: ["1-2%","5-10%","20-30%","40-50%"], a: 1},
+  {q: "What is an example of an inherited gene mutation that increases the risk of breast cancer?", opts: ["BRCA1 and BRCA2","P53","NFkB","STAT-3"], a: 0},
+  {q: "Which of the following is an example of an inherited cancer syndrome?", opts: ["Down syndrome","Lynch syndrome","Carpal tunnel syndrome","Raccoon eyes syndrome"], a: 1},
+  {q: "What does \"heredity\" mean in the context of cancer risk?", opts: ["Cancers caused by environmental factors.","Cancers caused by viruses.","Cancers caused by gene mutations passed down from a parent.","Cancers caused by a high-fat diet."], a: 2},
+  {q: "What is the role of a mutated gene in hereditary cancers?", opts: ["It increases the body's ability to repair DNA damage.","It makes the body resistant to carcinogens.","It increases the risk of cancer because the gene's function is disrupted.","It has no effect on the risk of cancer."], a: 2},
+  {q: "According to the slides, what is the connection between obesity and cancer?", opts: ["Obesity is not a risk factor for cancer.","Obesity only increases the risk of heart disease.","Obesity is a risk factor for cancer due to hormonal changes and chronic inflammation.","Obesity only increases the risk of certain cancers in men."], a: 2}
+];
+
+let current = 0;
+const answers = Array(questions.length).fill(null);
+
+const quizEl = document.getElementById('quizApp');
+const qCard = document.getElementById('questionCard');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const qCounter = document.getElementById('qCounter');
+const progressBar = document.getElementById('progressBar');
+
+function renderQuestion(i){
+  const item = questions[i];
+  qCard.innerHTML = '';
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = item.q;
+  qCard.appendChild(title);
+
+  const opts = document.createElement('div');
+  opts.className = 'options';
+
+  item.opts.forEach((o, idx)=>{
+    const op = document.createElement('div');
+    op.className = 'option';
+    op.tabIndex = 0;
+    op.setAttribute('role','button');
+    op.innerHTML = `<strong>${String.fromCharCode(65+idx)})</strong> ${o}`;
+    if(answers[i] === idx) op.classList.add('selected');
+    op.addEventListener('click', ()=>{ selectOption(i, idx); });
+    op.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' ') { selectOption(i, idx); } });
+    opts.appendChild(op);
+  });
+
+  qCard.appendChild(opts);
+
+  // small note about progress
+  qCounter.textContent = `Question ${i+1} of ${questions.length}`;
+  progressBar.style.width = `${((i)/ (questions.length-1))*100}%`;
+
+  prevBtn.disabled = (i === 0);
+  nextBtn.textContent = (i === questions.length-1) ? 'Submit' : 'Next';
+}
+
+function selectOption(qIndex, optIndex){
+  answers[qIndex] = optIndex;
+  // update UI
+  const nodes = qCard.querySelectorAll('.option');
+  nodes.forEach((n, idx)=> n.classList.toggle('selected', idx === optIndex));
+}
+
+prevBtn.addEventListener('click', ()=>{
+  if(current > 0){ current--; renderQuestion(current); }
+});
+
+nextBtn.addEventListener('click', ()=>{
+  if(current < questions.length-1){ current++; renderQuestion(current); }
+  else { showResults(); }
+});
+
+function showResults(){
+  // compute score
+  let score = 0;
+  const review = [];
+  questions.forEach((q, i)=>{
+    const correct = q.a;
+    const given = answers[i];
+    if(given === correct) score++;
+    review.push({q:q.q, opts:q.opts, correct, given});
+  });
+
+  quizEl.innerHTML = `
+    <div class="results">
+      <h2>Your score: ${score} / ${questions.length}</h2>
+      <p>${Math.round((score/questions.length)*100)}% correct</p>
+      <div class="review">
+        <h3>Review</h3>
+        ${review.map((r, idx)=> `
+          <div class="review-item">
+            <div><strong>Q${idx+1}:</strong> ${r.q}</div>
+            <div>Correct answer: <span class="correct">${String.fromCharCode(65 + r.correct)}) ${r.opts[r.correct]}</span></div>
+            <div>Your answer: ${r.given === null ? '<span class="wrong">No answer</span>' : (r.given === r.correct ? '<span class="correct">'+String.fromCharCode(65 + r.given)+') '+r.opts[r.given]+'</span>' : '<span class="wrong">'+String.fromCharCode(65 + r.given)+') '+r.opts[r.given]+'</span>')}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <footer style="padding:18px;text-align:center;border-top:1px solid #eef3f7;background:#fff"><button class="btn" onclick="location.reload()">Take Quiz Again</button></footer>
+  `;
+}
+
+// initial render
+renderQuestion(0);
+</script>
+</body>
+</html>
